@@ -118,7 +118,7 @@ Function Uninstall-MsiApp {
     Write-Log ("Checking for MSI {0}..." -f $code)
     $key1 = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$ProductCode"
     $key2 = "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\$ProductCode"
-    if (Test-Path $key1 -or Test-Path $key2) {
+    if ((Test-Path $key1) -or (Test-Path $key2)) {
         Write-Log ("Found MSI {0}, uninstalling..." -f $code)
         try {
             $p = Start-Process msiexec.exe -ArgumentList "/x $code /qn /norestart" -Wait -NoNewWindow -PassThru
@@ -171,7 +171,7 @@ Function Uninstall-RegistryDellApps {
                         $args = ($cmd -replace '(^.*msiexec\.exe\s*)','') + ' /qn /norestart'
                         Start-Process msiexec.exe -ArgumentList $args -Wait -NoNewWindow
                     } else {
-                        Start-Process cmd.exe -ArgumentList "/C `"$cmd /quiet`"" -Wait -NoNewWindow
+                        Start-Process cmd.exe -ArgumentList "/C `"`"$cmd`" /quiet`"" -Wait -NoNewWindow
                     }
                     Write-Log ("Removed: {0}" -f $name)
                 } catch {
@@ -213,3 +213,6 @@ foreach ($entry in $ExeUninstallers) { Uninstall-ExeApp -Path $entry.Path -Args 
 Uninstall-RegistryDellApps
 Clean-DellTasksAndServices
 Write-Log "=== Dell Bloatware removal COMPLETE ==="
+
+
+
